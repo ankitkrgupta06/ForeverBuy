@@ -30,9 +30,6 @@ export const addProduct = async (req, res) => {
       }),
     );
 
-    console.log("Raw sizes:", sizes);
-    console.log("Stringified sizes:", JSON.stringify(sizes));
-
     const productData = {
       name,
       description,
@@ -54,8 +51,33 @@ export const addProduct = async (req, res) => {
   }
 };
 
-export const listProducts = async (req, res) => {};
+export const listProducts = async (req, res) => {
+  try {
+    const products = await productModel.find({});
+    res.json({ success: true, products });
+  } catch (error) {
+    console.log(error);
+    res.json({ success: false, message: error.message });
+  }
+};
 
-export const removeProduct = async (req, res) => {};
+export const removeProduct = async (req, res) => {
+  try {
+    await productModel.findByIdAndDelete(req.body.id);
+    res.json({ success: true, message: "Product Removed Successfully" });
+  } catch (error) {
+    console.log(error);
+    res.json({ success: false, message: error.message });
+  }
+};
 
-export const singleProduct = async (req, res) => {};
+export const singleProduct = async (req, res) => {
+  try {
+    const { productId } = req.body;
+    const product = await productModel.findbyId(productId);
+    res.json({ success: true, product });
+  } catch (error) {
+    console.log(error);
+    res.json({ success: false, message: error.message });
+  }
+};
