@@ -154,6 +154,7 @@ const ShopContextProvider = (props) => {
     backendUrl,
     token,
     setToken,
+    setCartItems,
   };
   return (
     <ShopContext.Provider value={value}>{props.children}</ShopContext.Provider>

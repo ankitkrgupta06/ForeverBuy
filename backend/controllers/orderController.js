@@ -1,5 +1,5 @@
 import orderModel from "../models/orderModel.js";
-import userModel from "../models/userModel";
+import userModel from "../models/userModel.js";
 
 export const placeOrder = async (req, res) => {
   try {
@@ -8,6 +8,7 @@ export const placeOrder = async (req, res) => {
       userId,
       items,
       amount,
+      address,
       paymentMethod: "COD",
       payment: false,
       date: Date.now(),
@@ -30,6 +31,15 @@ export const placeOrderRazorpay = async (req, res) => {};
 
 export const allOrders = async (req, res) => {};
 
-export const userOrders = async (req, res) => {};
+export const userOrders = async (req, res) => {
+  try {
+    const { userId } = req.body;
+    const orders = await orderModel.find({ userId });
+    res.json({ success: true, orders });
+  } catch (error) {
+    console.log(error);
+    res.json({ success: false, message: error.message });
+  }
+};
 
 export const updateStatus = async (req, res) => {};
