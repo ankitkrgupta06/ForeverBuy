@@ -1,5 +1,10 @@
 import orderModel from "../models/orderModel.js";
 import userModel from "../models/userModel.js";
+import Stripe from "stripe";
+
+const stripe = new Stripe(process.env.STRIPE_SECRET_KEY);
+const currency = "inr";
+const deliveryCharges = 10;
 
 export const placeOrder = async (req, res) => {
   try {
@@ -25,7 +30,49 @@ export const placeOrder = async (req, res) => {
   }
 };
 
-export const placeOrderStripe = async (req, res) => {};
+export const placeOrderStripe = async (req, res) => {
+  try {
+    const { userId, items, amount, address } = req.body;
+    const { origin } = req.headers;
+    const orderData = {
+      userId,
+      items,
+      amount,
+      address,
+      paymentMethod: "COD",
+      payment: false,
+      date: Date.now(),
+    };
+    const newOrder = new orderModel(orderData);
+    await newOrder.save();
+
+    const line_items = items.map((item) => ({
+      price_data: {
+        currency: currency,
+        product_data: {
+          name: item.name,
+        },
+        unit_amount: item.price * 100,
+      },
+      quantity: item.quantity,
+    }));
+
+    line_items.push({
+      price_data: {
+        currency: currency,
+        product_data: {
+          name: "Delivery Charges",
+        },
+        unit_amount: deliveryCharges * 100,
+      },
+      quantity: 1,
+    });
+
+    const session=await stripe.checkout.sessions.create({
+      success_url:`${origin}/verify?success=true&orderId`
+    })
+  } catch (error) {}
+};
 
 export const placeOrderRazorpay = async (req, res) => {};
 
